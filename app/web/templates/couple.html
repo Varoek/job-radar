@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Couple view - Job Radar{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <h1>Couple view</h1>
+  <span class="muted">On-site / hybrid career matches scoring {{ good }}+ in the last {{ days }} days</span>
+</div>
+<div class="overflow-auto">
+<table class="striped">
+  <thead>
+    <tr>
+      <th>City</th><th>Country</th>
+      {% for pk, p in cfg.profiles.items() %}<th class="num">{{ p.display_name }}</th>{% endfor %}
+      <th>Both viable</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in table %}
+    <tr class="{{ 'disabled' if not row.enabled }}">
+      <td><strong>{{ row.city }}</strong></td>
+      <td>{{ row.country }}{% if not row.enabled %} <span class="chip muted">market disabled</span>{% endif %}</td>
+      {% for pk, p in cfg.profiles.items() %}
+        <td class="num">
+          {% if row.per[pk] %}<a href="/inbox/{{ pk }}/onsite?city={{ row.city | urlencode }}">{{ row.per[pk] }}</a>{% else %}<span class="muted">0</span>{% endif %}
+        </td>
+      {% endfor %}
+      <td>{% if row.both %}<span class="chip ok">&#9989; both</span>{% else %}<span class="muted">&mdash;</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Reference figures</h2>
+<p class="muted">Edit these in <code>config.yaml</code>. They are reminders, not live data.
+  Household goal: Rp {{ '{:,.0f}'.format(cfg.household_goal_idr_month) }} per month.</p>
+<div class="grid2">
+  <article>
+    <header>Exchange rates to IDR <span class="chip {{ 'warn' if not cfg.fx.last_reviewed }}">last reviewed: {{ cfg.fx.last_reviewed or 'never' }}</span></header>
+    <ul class="plain">
+      {% for cur, rate in cfg.fx.rates_to_idr.items() if cur != 'IDR' %}<li>1 {{ cur }} = Rp {{ '{:,.0f}'.format(rate) }}</li>{% endfor %}
+    </ul>
+  </article>
+  <article>
+    <header>Visa and salary floors <span class="chip {{ 'warn' if not cfg.reference_figures.last_reviewed }}">last reviewed: {{ cfg.reference_figures.last_reviewed or 'never' }}</span></header>
+    <ul class="plain">
+      {% for item in cfg.reference_figures.items %}<li><strong>{{ item.label }}:</strong> {{ item.value }}{% if item.note %} <span class="muted">({{ item.note }})</span>{% endif %}</li>{% endfor %}
+    </ul>
+  </article>
+</div>
+{% endblock %}

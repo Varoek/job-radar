@@ -1,0 +1,31 @@
+From: LinkedIn Job Alerts <jobalerts-noreply@linkedin.com>
+To: Test User <user@example.com>
+Subject: Your job alert for W =?utf-8?b?4oCT?= procurement manager
+Date: Mon, 16 Nov 2026 01:00:00 +0000
+Message-ID: <linkedin_job_alert_broken_synthetic@fixture.local>
+X-LinkedIn-Template: email_job_alert_digest_01
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============5200361539370223932=="
+
+--===============5200361539370223932==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Open LinkedIn to see your jobs.
+
+--===============5200361539370223932==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><a href=3D"https://www.linkedin.com/comm/redirect/0?x=3D1"><img s=
+rc=3D"https://static.licdn.com/a0.png" alt=3D""></a><a href=3D"https://www.li=
+nkedin.com/comm/redirect/1?x=3D1"><img src=3D"https://static.licdn.com/a1.png=
+" alt=3D""></a><a href=3D"https://www.linkedin.com/comm/redirect/2?x=3D1"><im=
+g src=3D"https://static.licdn.com/a2.png" alt=3D""></a><a href=3D"https://www=
+.linkedin.com/comm/redirect/3?x=3D1"><img src=3D"https://static.licdn.com/a3.=
+png" alt=3D""></a><a href=3D"https://www.linkedin.com/comm/redirect/4?x=3D1">=
+<img src=3D"https://static.licdn.com/a4.png" alt=3D""></a></body></html>
+
+--===============5200361539370223932==--

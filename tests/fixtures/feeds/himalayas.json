@@ -1,0 +1,35 @@
+{
+ "updatedAt": 1794700000,
+ "offset": 0,
+ "limit": 20,
+ "totalCount": 1,
+ "jobs": [
+  {
+   "title": "AI Trainer - Indonesian",
+   "excerpt": "Evaluate model answers",
+   "companyName": "Mercor",
+   "employmentType": "Contract",
+   "minSalary": null,
+   "maxSalary": null,
+   "seniority": [
+    "Mid-level"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "Indonesia"
+   ],
+   "timezoneRestrictions": [
+    7,
+    8
+   ],
+   "categories": [
+    "AI-Training"
+   ],
+   "description": "<p>Review and rate AI model answers written in Bahasa Indonesia, write better reference answers and flag unsafe content. Flexible hours, paid per hour, fully remote. Native-level Indonesian and good English are required for this data annotation role.</p>",
+   "pubDate": "__EPOCH__",
+   "expiryDate": 1799999999,
+   "applicationLink": "https://himalayas.app/apply/4001",
+   "guid": "https://himalayas.app/companies/mercor/jobs/ai-trainer-indonesian-4001"
+  }
+ ]
+}

@@ -1,0 +1,393 @@
+# Job Radar v2 - all preferences live in this one file.
+# Copy to config.yaml, edit, then:  docker compose restart jobradar
+# After changing roles/keywords/cities/minimums also run:
+#   docker compose exec jobradar python -m app reevaluate
+# Secrets (passwords, API keys, tokens) are NOT here. They are in .env.
+
+app:
+  timezone: Asia/Makassar
+  host: 0.0.0.0            # address inside the container; the LAN bind is set in .env (JOBRADAR_BIND_IP)
+  port: 8090               # port inside the container; the published port is set in .env (JOBRADAR_PORT)
+  data_dir: /data          # inside the container; mapped to /mnt/wd-ssd/jobradar/data
+  require_data_marker: true  # refuse to start if /data/.jobradar-data is missing (SSD not mounted)
+  base_url: "https://jobradar.datanest.my.id"   # how YOU open the app (via Nginx Proxy Manager); used for Telegram links.
+                                                 # https here also makes the login cookie HTTPS-only.
+  session_days: 30
+  user_agent: "JobRadar/2.0 (private self-hosted job search tool)"
+
+users:                     # initial passwords come from .env (password_env); change later with set-password
+  - {username: varoek, profile: varoek, password_env: JOBRADAR_PASSWORD_VAROEK}
+  - {username: partner,  profile: partner,  password_env: JOBRADAR_PASSWORD_PARTNER}
+
+# ---------------------------------------------------------------- money
+household_goal_idr_month: 0        # optional: your combined monthly income goal in IDR
+
+fx:
+  last_reviewed: ""        # put a date here (e.g. "2026-11-16") after you checked the rates below
+  rates_to_idr:            # 1 unit of currency = this many rupiah
+    IDR: 1
+    USD: 16500
+    AUD: 10800
+    SGD: 12600
+    MYR: 3800
+    EUR: 18000
+    GBP: 21000
+
+reference_figures:         # reminders shown on the Couple page; NOT verified by the app
+  last_reviewed: ""
+  items:
+    - {label: "Australia 482 visa salary floor", value: "A$79,423 per year (2026-27)", note: "from your brief; verify on immi.homeaffairs.gov.au"}
+    - {label: "Singapore Employment Pass minimum", value: "S$5,600 (youngest) up to S$10,700 at age 45+", note: "rises with age; higher from Jan 2027; verify on mom.gov.sg"}
+    - {label: "Malaysia Employment Pass Cat II", value: "from RM 10,000 per month", note: "market disabled"}
+
+# -------------------------------------------------------------- markets
+# On-site and hybrid jobs are only kept when the location matches one of these cities.
+# priority 1 = most wanted. A disabled market stays in the file but its jobs are dropped.
+markets:
+  indonesia:
+    enabled: true
+    country: Indonesia
+    currency: IDR
+    priority: 1
+    cities:
+      - name: Balikpapan
+        priority: 1
+      - name: Jakarta
+        priority: 1
+        aliases: [Jakarta Raya, DKI Jakarta, Jakarta Selatan, Jakarta Pusat, Jakarta Barat, Jakarta Timur, Jakarta Utara,
+                  South Jakarta, Central Jakarta, West Jakarta, East Jakarta, North Jakarta, Greater Jakarta, Jabodetabek,
+                  Tangerang, Tangerang Selatan, South Tangerang, BSD, BSD City, Bekasi, Depok]
+      - name: Surabaya
+        priority: 2
+      - name: Samarinda
+        priority: 2
+  australia:
+    enabled: true
+    country: Australia
+    currency: AUD
+    priority: 2
+    cities:
+      - {name: Perth, priority: 1}
+      - {name: Brisbane, priority: 1}
+      - {name: Sydney, priority: 2}
+      - {name: Melbourne, priority: 2}
+  singapore:
+    enabled: true
+    country: Singapore
+    currency: SGD
+    priority: 3
+    cities:
+      - {name: Singapore, priority: 1, aliases: [Singapura]}
+  malaysia:
+    enabled: false
+    country: Malaysia
+    currency: MYR
+    priority: 4
+    cities:
+      - {name: Kuala Lumpur, priority: 1, aliases: [KL, Wilayah Persekutuan Kuala Lumpur]}
+
+# ------------------------------------------------------------- profiles
+# role_families are checked in order: the first one is the most wanted.
+# A job needs at least one keyword hit (title first, then description) to be considered at all.
+# salary_min: walk-away GROSS MONTHLY amount per market, in that market's currency; "remote" is in USD.
+profiles:
+  partner:
+    enabled: true            # false = Partner is switched off everywhere: no login, inbox, AI grading, digest, Gmail label
+    display_name: Partner
+    telegram_chat_env: TELEGRAM_CHAT_PARTNER
+    discreet: spoiler        # off | spoiler (silent, titles hidden until tapped) | summary_only (counts only)
+    summary: >
+      Supply chain manager with 10 years in procurement, 8 of them at a large Indonesian mining company.
+      Strengths: SCM governance and compliance, internal and external audits, risk management, regulatory
+      reporting, SOP and business process development, led the build of the company e-procurement system,
+      import procurement, supplier contracts, sustainability reporting. BSc Chemistry, Master of Management
+      in progress. English TOEFL ITP 557. Native Indonesian. Hobbies: writing, reading, design.
+    cv_versions:
+      - {key: procurement_contracts, label: "Procurement & Contracts (main)", file: cv/partner_procurement_contracts.md}
+      - {key: process_excellence, label: "Process Excellence & Compliance", file: cv/partner_process_excellence.md}
+    tracks:
+      career:
+        label: Career
+        kind: career
+        modes: [remote, onsite]
+        markets: [indonesia, australia, singapore, malaysia]
+        salary_min: {indonesia: 35000000, australia: 9000, singapore: 9000, malaysia: 15000, remote: 2200}
+        blocked_keywords: [intern, internship, magang, trainee, junior, fresh graduate, assistant]
+        role_families:
+          - name: Procurement systems & integration
+            priority: primary
+            keywords: [procurement system, procurement systems, e-procurement, eprocurement, procure to pay, procure-to-pay,
+                       p2p, source to pay, s2p, procurement transformation, procurement digital, digital procurement,
+                       procurement technology, sap ariba, ariba, coupa, scm system, supply chain system, supply chain systems]
+          - name: Contract management
+            priority: primary
+            keywords: [contract manager, contracts manager, contract management, contract administrator, contract specialist,
+                       contracts lead, contract lead, commercial contracts, contracts and procurement, contract and procurement,
+                       manajer kontrak]
+          - name: Procurement governance & compliance
+            priority: primary
+            keywords: [procurement governance, procurement compliance, procurement excellence, procurement policy,
+                       procurement assurance, procurement audit, procurement risk, supply chain governance,
+                       supply chain compliance, scm governance, scm compliance]
+          - name: Business process & operational excellence
+            priority: primary
+            keywords: [business process, operational excellence, process excellence, process improvement,
+                       continuous improvement, business excellence, process governance]
+          - name: Supply chain ESG & responsible sourcing
+            priority: primary
+            keywords: [responsible sourcing, sustainable procurement, sustainable sourcing, supply chain sustainability,
+                       supplier sustainability, esg procurement, ethical sourcing]
+          - name: Procurement manager
+            priority: secondary
+            keywords: [procurement manager, head of procurement, procurement head, procurement lead, senior procurement,
+                       purchasing manager, strategic sourcing, sourcing manager, category manager, manajer pengadaan,
+                       procurement superintendent]
+          - name: Supply chain manager
+            priority: secondary
+            keywords: [supply chain manager, head of supply chain, supply chain lead, scm manager, supply chain management,
+                       manajer rantai pasok, supply chain superintendent]
+      side:
+        label: Side income
+        kind: side
+        modes: [remote]
+        markets: []
+        salary_min: {}       # no minimum rate for now; add e.g. {remote: 300} to flag low-paid gigs
+        blocked_keywords: [video editor, engineer, developer, intern, internship]
+        role_families:
+          - name: Writing
+            priority: primary
+            keywords: [content writer, content writing, copywriter, copywriting, blog writer, article writer,
+                       freelance writer, ghostwriter, penulis konten, penulis, writer]
+          - name: Editing & proofreading
+            priority: primary
+            keywords: [proofreader, proofreading, copy editor, copyeditor, editor, editing]
+          - name: Reading & content evaluation
+            priority: primary
+            keywords: [book reviewer, book review, beta reader, beta reading, content evaluator, content evaluation,
+                       content reviewer, manuscript]
+          - name: Design
+            priority: primary
+            keywords: [canva, social media designer, social media graphics, presentation designer, presentation design,
+                       graphic designer]
+          - name: English-Indonesian translation
+            priority: primary
+            keywords: [indonesian translator, translator, translation, penerjemah, bahasa indonesia, localization,
+                       localisation, linguist]
+
+  varoek:
+    enabled: true
+    display_name: Varoek
+    telegram_chat_env: TELEGRAM_CHAT_VAROEK
+    discreet: "off"
+    summary: >
+      IT infrastructure engineer with 10+ years across infrastructure, cloud (AWS EC2, S3, Route 53), Linux
+      (Ubuntu), Proxmox and VMware virtualization, networking and technology presales. Python, Flask, Odoo.
+      Cisco NetAcad coursework, AWS Cloud Practitioner Essentials. Based in Indonesia (UTC+8).
+    cv_versions:
+      - {key: infra_cloud, label: "Cloud & Infrastructure", file: cv/varoek_infra_cloud.md}
+    tracks:
+      career:
+        label: Career
+        kind: career
+        modes: [remote, onsite]
+        markets: [indonesia, australia, singapore, malaysia]   # same target cities as Partner
+        salary_min: {indonesia: 12000000, australia: 6800, singapore: 6500, malaysia: 8000, remote: 800}
+        blocked_keywords: [intern, internship, magang, trainee]
+        role_families:
+          - name: Cloud & infrastructure
+            priority: primary
+            keywords: [cloud engineer, cloud support, cloud infrastructure, cloud operations, cloud administrator,
+                       infrastructure engineer, infrastructure specialist, it infrastructure, systems engineer,
+                       system engineer, system administrator, systems administrator, sysadmin, linux administrator,
+                       linux engineer, aws engineer, site reliability, platform engineer, devops engineer, devops,
+                       virtualization, proxmox, vmware]
+          - name: Presales & solutions engineering
+            priority: primary
+            keywords: [presales, pre-sales, pre sales, solutions engineer, solution engineer, sales engineer,
+                       solutions architect, solution architect, solutions consultant, technical account manager,
+                       technical consultant]
+          - name: IT support & operations
+            priority: primary
+            keywords: [it support, technical support engineer, technical support, support engineer, helpdesk, help desk,
+                       service desk, it operations, noc engineer, network engineer, it specialist, it administrator,
+                       customer support engineer]
+      side:
+        label: Side gigs
+        kind: side
+        modes: [remote]
+        markets: []
+        salary_min: {}
+        blocked_keywords: [intern, internship]
+        role_families:
+          - name: AI training & search evaluation
+            priority: primary
+            keywords: [ai trainer, ai training, ai tutor, llm trainer, ai evaluator, data annotation, data annotator,
+                       annotation, data labeling, data labelling, search quality, search evaluator, search engine evaluator,
+                       internet rater, ads quality rater, rater, online data analyst, content evaluation]
+
+# -------------------------------------------------------- company groups
+# VERIFY AND EXTEND THIS LIST. Jobs at these companies are never dropped silently:
+# they go to the group's own page, never to the inbox or the Telegram digest.
+company_groups:
+  employer:
+    label: Employer Group
+    applies_to: [partner]
+    note: "Verify and extend this list in config.yaml (company_groups.employer). Example names only - replace with your own."
+    fuzzy_threshold: 85      # how similar a word must be to a 'token' to count as a POSSIBLE match
+    tokens: [acme, acmeenergy, acme-mining, globex]
+    names:
+      - Acme Energy
+      - Acme Energy Jaya Agung
+      - Acme Mining Services
+      - Globex Engineering
+
+# ---------------------------------------------------------------- rules
+rules:
+  freshness_days_onsite: 7
+  freshness_days_remote: 3
+  below_min_hide_gap_pct: 30      # salary more than this % under the minimum -> hidden (still listed under "Hidden")
+  thin_description_chars: 200     # shorter description = "thin" job (title-only alert)
+  remote_allowed_regions: [worldwide, anywhere, global, international, remote, asia, apac, asia pacific,
+                           southeast asia, south east asia, sea, indonesia]
+  remote_block_patterns:          # regular expressions, case-insensitive, matched against title + description
+    - '\b(us|usa|u\.s\.|united states|uk|canada|eu|europe|emea|north america|latam|americas)[- ]only\b'
+    - '\bmust (be|reside|live)( located| based)? in (the )?(us|usa|united states|u\.s\.|uk|united kingdom|canada|europe|eu|australia)\b'
+    - '\b(us|u\.s\.) (citizens?|citizenship|work authorization|residents?)\b'
+    - '\bauthori[sz]ed to work in the (us|united states|u\.s\.|uk|eu)\b'
+    - '\bresidents of (the )?(us|united states|canada|uk)\b'
+    - '\bsecurity clearance\b'
+
+scoring:
+  inbox_min_score: 35      # below this a job sits under "Hidden / low score"
+  good_match_score: 60     # "good match" threshold for the Couple view
+  couple_lookback_days: 30
+
+# ------------------------------------------------------------------- AI
+ai:
+  enabled: true
+  base_url: "https://openrouter.ai/api/v1"
+  model: "deepseek/deepseek-chat"   # check the exact slug on openrouter.ai/models
+  api_key_env: OPENROUTER_API_KEY
+  daily_cap_calls: 60               # hard stop per day (Asia/Makassar); retries count as calls
+  max_calls_per_run: 30
+  min_rule_score: 40                # weaker rule matches are not sent to the model
+  grade_thin_jobs: false            # title-only email jobs keep their rule score (the model adds little there)
+  price_in_per_mtok_usd: 0.30       # only used for the cost estimate; copy from the model's OpenRouter page
+  price_out_per_mtok_usd: 1.20
+  timeout_seconds: 60
+  max_retries: 2
+  max_description_chars: 6000
+  provider: {}                      # optional OpenRouter routing, e.g. {data_collection: deny}
+
+pii:                                # removed from everything sent to the model
+  names: []                         # e.g. ["Firstname", "Lastname"] for both of you
+  extra_terms: [Acme Energy Jaya Agung, acmeenergy, Acme Energy, Employer]
+
+# -------------------------------------------------------------- sources
+sources:
+  wwr:
+    enabled: true
+    urls:
+      - https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss
+      - https://weworkremotely.com/categories/remote-customer-support-jobs.rss
+      - https://weworkremotely.com/categories/remote-sales-and-marketing-jobs.rss
+      - https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss
+      - https://weworkremotely.com/categories/remote-design-jobs.rss
+      - https://weworkremotely.com/categories/all-other-remote-jobs.rss
+  remotive:
+    enabled: true
+    limit: 200
+    categories: []                  # empty = whole public feed
+  remoteok:
+    enabled: true
+  jobicy:
+    enabled: true
+    count: 50
+    queries:                        # one API call each
+      - {}
+      - {industry: copywriting}
+      - {industry: design-multimedia}
+      - {industry: supporting}
+  himalayas:
+    enabled: true
+    page_size: 20
+    pages: 5
+  problogger:
+    enabled: true
+    urls: ["https://problogger.com/jobs/wpjobboard/xml/rss/"]
+  arbeitnow:
+    enabled: false                  # mostly European jobs
+  workingnomads:
+    enabled: false                  # works, but no official terms page was found - your call
+  custom_rss:
+    enabled: false                  # add any other job feed URLs here
+    urls: []
+  adzuna:
+    enabled: false                  # set true after adding ADZUNA_APP_ID / ADZUNA_APP_KEY to .env
+    results_per_page: 50
+    max_days_old: 7
+    searches:                       # one API call each, twice a day
+      - {profile: partner,  country: au, what: "procurement manager"}
+      - {profile: partner,  country: au, what: "contract manager"}
+      - {profile: partner,  country: au, what: "procurement governance"}
+      - {profile: partner,  country: au, what: "supply chain manager"}
+      - {profile: partner,  country: sg, what: "procurement manager"}
+      - {profile: partner,  country: sg, what: "contract manager"}
+      - {profile: partner,  country: sg, what: "supply chain manager"}
+      - {profile: varoek, country: au, what: "cloud engineer"}
+      - {profile: varoek, country: au, what: "infrastructure engineer"}
+      - {profile: varoek, country: au, what: "presales engineer"}
+      - {profile: varoek, country: sg, what: "cloud engineer"}
+      - {profile: varoek, country: sg, what: "infrastructure engineer"}
+      - {profile: varoek, country: sg, what: "solutions engineer"}
+
+# ---------------------------------------------------------------- email
+email:
+  enabled: false                    # set true after the Gmail steps in DEPLOY_NOTES.md
+  host: imap.gmail.com
+  port: 993
+  user_env: GMAIL_USER
+  password_env: GMAIL_APP_PASSWORD
+  folders:                          # Gmail labels are IMAP folders. The label decides the profile.
+    - {name: partner, profile: partner}
+    - {name: varoek, profile: varoek}
+    - {name: INBOX}                 # fallback: profile from the alert-name prefix below
+  subject_prefixes: {W: partner, V: varoek}   # alert names start with "W – " or "V – "
+  initial_lookback_days: 7
+  keep_raw_days: 30
+  max_messages_per_run: 50
+
+# ------------------------------------------------------------- schedule
+schedule:
+  enabled: true
+  feeds_times: ["06:15", "18:15"]   # Asia/Makassar
+  email_every_minutes: 30
+  digest_time: "07:00"
+  backup_time: "02:00"
+  weekly_note_weekday: 0            # 0 = Monday: day for the "nothing new this week" note
+
+digest:
+  career_top: 5
+  side_top: 3
+  min_score: 50
+  max_age_days: 4
+  alerts_profile: varoek            # who receives "source broken / AI cap reached" alerts
+
+backup:
+  retention_days: 14
+
+# ------------------------------------------------------------ watchlist
+# Login-only platforms: checked by hand. The Watchlist page remembers when you last looked.
+watchlist:
+  - {name: Outlier, url: "https://outlier.ai", profile: varoek, track: side, note: "AI training tasks; dashboard after login"}
+  - {name: DataAnnotation, url: "https://www.dataannotation.tech", profile: varoek, track: side, note: "AI training; assessment first"}
+  - {name: Alignerr, url: "https://www.alignerr.com", profile: varoek, track: side, note: "AI training projects"}
+  - {name: Mercor, url: "https://mercor.com", profile: varoek, track: side, note: "Some roles also appear via Himalayas"}
+  - {name: Appen CrowdGen, url: "https://crowdgen.com", profile: varoek, track: side, note: "Annotation projects"}
+  - {name: OneForma, url: "https://www.oneforma.com", profile: varoek, track: side, note: "Annotation and evaluation jobs"}
+  - {name: TELUS Digital AI Community, url: "https://www.telusinternational.ai", profile: varoek, track: side, note: "Search evaluation"}
+  - {name: Welocalize, url: "https://www.welocalize.com/careers", profile: varoek, track: side, note: "Search quality rater"}
+  - {name: ProZ, url: "https://www.proz.com/translation-jobs", profile: partner, track: side, note: "Members-only jobs; turn on its email notifications instead"}
+  - {name: TranslatorsCafe, url: "https://www.translatorscafe.com", profile: partner, track: side, note: "Translation jobs; login"}
+  - {name: Reedsy, url: "https://reedsy.com", profile: partner, track: side, note: "Marketplace for editors; apply to join"}
+  - {name: NoDesk, url: "https://nodesk.co/remote-jobs/", profile: partner, track: side, note: "Or subscribe its newsletter to the dedicated Gmail"}

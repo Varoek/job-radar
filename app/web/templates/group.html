@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ group.label }} - Job Radar{% endblock %}
+{% macro job_row(r, kind) %}
+<article class="job" id="g-{{ r.id }}">
+  <div class="job-head">
+    <span class="score lo" title="Rule-based score">{{ r.rule_score }}</span>
+    <div class="job-title">
+      <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.title }}</a>
+      <div class="meta">{{ r.company or 'Company not stated' }} &middot; {{ r.city or r.location_raw or ('Remote' if r.inbox == 'remote' else '') }} &middot; {{ r.first_seen_at | age }}</div>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip">{{ cfg.profiles[r.profile_key].display_name }}</span>
+    {% if r.role_family %}<span class="chip">{{ r.role_family }}</span>{% endif %}
+    <span class="chip {{ 'warn' if r.group_match == 'possible' else 'muted' }}">{{ 'possible match - check the name' if r.group_match == 'possible' else 'group match' }}</span>
+  </div>
+  <div class="actions">
+    {% if kind != 'can_apply' %}
+    <form method="post" action="/eval/{{ r.id }}/group-decision" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="decision" value="can_apply">
+      <button type="submit" class="small">Can apply</button>
+    </form>
+    {% endif %}
+    {% if kind != 'skip' %}
+    <form method="post" action="/eval/{{ r.id }}/group-decision" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="decision" value="skip">
+      <button type="submit" class="small secondary">Skip</button>
+    </form>
+    {% endif %}
+    {% if kind in ('can_apply', 'skip') %}
+    <form method="post" action="/eval/{{ r.id }}/group-decision" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="decision" value="reset">
+      <button type="submit" class="small ghost">Undo decision</button>
+    </form>
+    {% endif %}
+    {% if kind == 'can_apply' %}
+      {% if r.app_id %}<a class="chip ok" href="/tracker/{{ r.app_id }}">In tracker &#10003;</a>
+      {% else %}<button type="button" class="small" id="save-{{ r.id }}" hx-post="/eval/{{ r.id }}/save" hx-target="#save-{{ r.id }}" hx-swap="outerHTML">Add to tracker</button>{% endif %}
+    {% endif %}
+    <form method="post" action="/group/{{ group_key }}/not-member" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="eval_id" value="{{ r.id }}">
+      <button type="submit" class="small outline">Not {{ group.label.split(' ')[0] }} &ndash; move to inbox</button>
+    </form>
+  </div>
+</article>
+{% endmacro %}
+{% block content %}
+<div class="pagehead">
+  <h1>{{ group.label }}</h1>
+  <span class="muted">Jobs at these companies never appear in the inboxes or the Telegram digest.</span>
+</div>
+{% if group.note %}<p class="notice warn">{{ group.note }}</p>{% endif %}
+
+<h2>To decide <span class="count">{{ buckets.undecided | length }}</span></h2>
+{% if not buckets.undecided %}<p class="empty">Nothing waiting.</p>{% endif %}
+<div class="cards">{% for r in buckets.undecided %}{{ job_row(r, 'undecided') }}{% endfor %}</div>
+
+<h2>Possible false matches <span class="count">{{ buckets.possible | length }}</span></h2>
+<p class="muted">The company name only looks similar (for example "India" vs "Employer"). "Not {{ group.label.split(' ')[0] }}" whitelists the company and moves its jobs to the inbox.</p>
+{% if not buckets.possible %}<p class="empty">None.</p>{% endif %}
+<div class="cards">{% for r in buckets.possible %}{{ job_row(r, 'possible') }}{% endfor %}</div>
+
+<h2>Can apply <span class="count">{{ buckets.can_apply | length }}</span></h2>
+{% if not buckets.can_apply %}<p class="empty">None.</p>{% endif %}
+<div class="cards">{% for r in buckets.can_apply %}{{ job_row(r, 'can_apply') }}{% endfor %}</div>
+
+<details>
+  <summary>Skipped ({{ buckets.skip | length }})</summary>
+  <div class="cards">{% for r in buckets.skip %}{{ job_row(r, 'skip') }}{% endfor %}</div>
+</details>
+
+<details>
+  <summary>Group definition and whitelist</summary>
+  <p><strong>Company names (edit in config.yaml):</strong> {{ group.names | join(', ') }}</p>
+  <p><strong>Distinctive words:</strong> {{ group.tokens | join(', ') }}</p>
+  <p><strong>Whitelisted as not part of the group:</strong></p>
+  {% if not whitelist %}<p class="muted">None.</p>{% endif %}
+  <ul class="plain">
+  {% for w in whitelist %}
+    <li>{{ w.company_norm }}
+      <form method="post" action="/group/{{ group_key }}/not-member" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="company" value="{{ w.company_norm }}">
+        <input type="hidden" name="undo" value="1">
+        <button type="submit" class="small ghost">remove</button>
+      </form>
+    </li>
+  {% endfor %}
+  </ul>
+</details>
+{% endblock %}

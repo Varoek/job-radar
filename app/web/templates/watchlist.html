@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Watchlist - Job Radar{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <h1>Manual watchlist</h1>
+  <span class="muted">Platforms that need a login or forbid automation. Check them by hand; the list just remembers when you last did.</span>
+</div>
+{% if not items %}<p class="empty">No watchlist items in config.yaml.</p>{% endif %}
+<div class="overflow-auto">
+<table class="striped">
+  <thead><tr><th>Platform</th><th>For</th><th>Note</th><th>Last checked</th><th></th></tr></thead>
+  <tbody>
+  {% for it in items %}
+    <tr>
+      <td><a href="{{ it.item.url }}" target="_blank" rel="noopener noreferrer">{{ it.item.name }}</a></td>
+      <td>{{ cfg.profiles[it.item.profile].display_name if it.item.profile in cfg.profiles else it.item.profile }} &middot; {{ it.item.track }}</td>
+      <td>{{ it.item.note }}</td>
+      <td>{% if it.checked %}{{ it.checked.at | dt('%d %b %Y') }} <span class="muted">by {{ it.checked.by }}</span>{% else %}<span class="muted">never</span>{% endif %}</td>
+      <td>
+        <form method="post" action="/watchlist/check" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="name" value="{{ it.item.name }}">
+          <button type="submit" class="small">Checked today</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.display_name }} {{ 'Remote' if mode == 'remote' else 'On-site' }} - Job Radar{% endblock %}
+{% block content %}
+{% set base = '/inbox/' ~ profile_key ~ '/' ~ mode %}
+<div class="pagehead">
+  <h1>{{ profile.display_name }} &middot; {{ 'Remote' if mode == 'remote' else 'On-site / hybrid' }}</h1>
+  <span class="muted">{{ total }} job{{ '' if total == 1 else 's' }}</span>
+</div>
+
+{% if tracks | length > 1 %}
+<div class="tabs" role="tablist">
+  {% for tk, t in tracks %}
+    <a role="tab" class="{{ 'active' if tk == track }}" href="{{ base }}?track={{ tk }}">{{ t.label }} <span class="count">{{ counts.get(tk, 0) }}</span></a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<form method="get" action="{{ base }}" class="filters">
+  <input type="hidden" name="track" value="{{ track }}">
+  <label>Show
+    <select name="show" onchange="this.form.submit()">
+      <option value="active" {{ 'selected' if show == 'active' }}>Inbox</option>
+      <option value="hidden" {{ 'selected' if show == 'hidden' }}>Hidden / low score</option>
+      <option value="dropped" {{ 'selected' if show == 'dropped' }}>Filtered out by rules</option>
+    </select>
+  </label>
+  <label>Sort
+    <select name="sort" onchange="this.form.submit()">
+      <option value="score" {{ 'selected' if sort == 'score' }}>Score</option>
+      <option value="date" {{ 'selected' if sort == 'date' }}>Newest</option>
+    </select>
+  </label>
+  {% if mode == 'onsite' %}
+  <label>Country
+    <select name="country" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for c in countries %}<option {{ 'selected' if c == country }}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>City
+    <select name="city" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for c in cities %}<option {{ 'selected' if c == city }}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label>Source
+    <select name="source" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for s in sources %}<option {{ 'selected' if s == source }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <noscript><button type="submit">Apply</button></noscript>
+</form>
+
+{% if ai_used >= ai_cap %}
+  <p class="notice warn">AI daily cap reached ({{ ai_used }}/{{ ai_cap }}). New jobs show their rule-based score until tomorrow.</p>
+{% endif %}
+
+{% if not rows %}
+  <p class="empty">Nothing here yet. {% if show == 'active' %}New jobs appear after the next collection run (see <a href="/sources">Sources</a>).{% endif %}</p>
+{% endif %}
+<div class="cards">
+  {% for r in rows %}{% include "_card.html" %}{% endfor %}
+</div>
+
+{% if total > page_size %}
+<nav class="pager">
+  {% set q = 'track=' ~ track ~ '&sort=' ~ sort ~ '&show=' ~ show ~ '&country=' ~ (country | urlencode) ~ '&city=' ~ (city | urlencode) ~ '&source=' ~ (source | urlencode) %}
+  {% if page_no > 1 %}<a href="{{ base }}?{{ q }}&page_no={{ page_no - 1 }}">&larr; Previous</a>{% endif %}
+  <span class="muted">Page {{ page_no }} of {{ ((total - 1) // page_size) + 1 }}</span>
+  {% if page_no * page_size < total %}<a href="{{ base }}?{{ q }}&page_no={{ page_no + 1 }}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

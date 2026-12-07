@@ -1,0 +1,26 @@
+{
+ "apiVersion": "2",
+ "jobCount": 1,
+ "jobs": [
+  {
+   "id": 3001,
+   "url": "https://jobicy.com/jobs/3001-solutions-engineer",
+   "jobTitle": "Solutions Engineer",
+   "companyName": "Pacific SaaS",
+   "jobIndustry": [
+    "Engineering"
+   ],
+   "jobType": [
+    "full-time"
+   ],
+   "jobGeo": "APAC",
+   "jobLevel": "Senior",
+   "jobExcerpt": "Presales for APAC customers",
+   "jobDescription": "<p>Run technical discovery, demos and proofs of concept for customers across APAC. You partner with account executives, answer security questionnaires and feed product gaps back to engineering. Remote within Asia Pacific time zones.</p>",
+   "pubDate": "__NOW__",
+   "annualSalaryMin": "40000",
+   "annualSalaryMax": "60000",
+   "salaryCurrency": "USD"
+  }
+ ]
+}

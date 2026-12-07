@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Tailoring prompt - Job Radar{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <h1>Tailoring prompt</h1>
+  <span class="muted">{{ ev.title }} &middot; {{ ev.company or 'company not stated' }}</span>
+</div>
+<p>Copy this prompt and paste it into your Claude chat. Nothing is sent anywhere by Job Radar.</p>
+{% if profile.cv_versions | length > 1 %}
+<form method="get" class="filters">
+  <label>CV version
+    <select name="cv" onchange="this.form.submit()">
+      {% for c in profile.cv_versions %}<option value="{{ c.key }}" {{ 'selected' if c.key == cv_key }}>{{ c.label }}</option>{% endfor %}
+    </select>
+  </label>
+</form>
+{% endif %}
+<div class="actions">
+  <button type="button" id="copy-btn" data-copy-target="prompt-text">Copy prompt</button>
+  <a role="button" class="secondary" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude</a>
+  <a role="button" class="secondary" href="{{ ev.url }}" target="_blank" rel="noopener noreferrer">Open job post</a>
+  <span id="copy-status" class="muted" role="status"></span>
+</div>
+<textarea id="prompt-text" class="prompt" rows="28" spellcheck="false">{{ prompt }}</textarea>
+{% endblock %}

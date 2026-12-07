@@ -1,0 +1,50 @@
+From: Test User <user@example.com>
+To: Test User <user@example.com>
+Subject: Fwd: =?utf-8?b?4oCcViDigJMgY2xvdWQgZW5naW5lZXLigJ06?= 2 new jobs
+Date: Mon, 16 Nov 2026 01:00:00 +0000
+Message-ID: <linkedin_job_alert_forwarded_synthetic@fixture.local>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============0166209406715338652=="
+
+--===============0166209406715338652==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+---------- Forwarded message ---------
+From: LinkedIn Job Alerts <jobalerts-noreply@linkedin.com>
+Date: Mon, Nov 16, 2026 at 8:00 AM
+Subject: “V – cloud engineer”: 2 new jobs
+To: <user@example.com>
+
+Cloud Infrastructure Engineer
+PT Awan Contoh
+Jakarta, Indonesia (Hybrid)
+View job: https://www.linkedin.com/comm/jobs/view/4200000001/?trackingId=x
+
+----------
+
+IT Support Engineer
+Example Tech Pte Ltd
+Singapore (On-site)
+View job: https://www.linkedin.com/comm/jobs/view/4200000002/?trackingId=x
+
+----------
+
+
+--===============0166209406715338652==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<div dir=3D"ltr"><div class=3D"gmail_quote"><div>---------- Forwarded message=
+ ---------<br>From: <strong>LinkedIn Job Alerts</strong> &lt;jobalerts-norepl=
+y@linkedin.com&gt;<br>Subject: =E2=80=9CV =E2=80=93 cloud engineer=E2=80=9D: =
+2 new jobs</div><table><tr><td><a href=3D"https://www.linkedin.com/comm/jobs/=
+view/4200000001/?trackingId=3Dx">Cloud Infrastructure Engineer</a><p>PT Awan =
+Contoh =C2=B7 Jakarta, Indonesia (Hybrid)</p></td></tr><tr><td><a href=3D"htt=
+ps://www.linkedin.com/comm/jobs/view/4200000002/?trackingId=3Dx">IT Support E=
+ngineer</a><p>Example Tech Pte Ltd =C2=B7 Singapore (On-site)</p></td></tr></=
+table></div></div>
+
+--===============0166209406715338652==--

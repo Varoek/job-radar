@@ -1,0 +1,50 @@
+<article class="job" id="card-{{ r.id }}">
+  <div class="job-head">
+    <span class="score {{ 'hi' if r.final_score >= 75 else ('mid' if r.final_score >= 55 else 'lo') }}"
+          title="{{ 'AI score' if r.ai_status == 'ok' else 'Rule-based score' }}">{{ r.final_score }}</span>
+    <div class="job-title">
+      <a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.title }}</a>
+      <div class="meta">
+        {{ r.company or 'Company not stated' }} &middot;
+        {% if r.inbox == 'remote' %}Remote{% if r.remote_region %} ({{ r.remote_region }}){% endif %}
+        {% else %}{{ r.city or r.location_raw or 'Location not stated' }}{% if r.country and r.city %}, {{ r.country }}{% endif %}{% if r.work_mode == 'hybrid' %} &middot; Hybrid{% endif %}{% endif %}
+        &middot; {{ (r.posted_at or r.first_seen_at) | age }}
+      </div>
+    </div>
+  </div>
+  <div class="chips">
+    {% if r.role_family %}<span class="chip">{{ r.role_family }}</span>{% endif %}
+    <span class="chip {{ 'ok' if r.ai_status == 'ok' else 'muted' }}">
+      {%- if r.ai_status == 'ok' %}AI graded{% elif r.ai_status == 'pending' %}rule score, AI pending
+      {%- elif r.ai_status == 'skipped_thin' %}rule score (title only){% elif r.ai_status == 'failed' %}rule score (AI failed)
+      {%- else %}rule score{% endif -%}
+    </span>
+    {% if money(r) %}<span class="chip">{{ money(r) }}</span>{% endif %}
+    {% if r.below_minimum %}<span class="chip warn">below minimum{% if r.gap_pct %} ({{ r.gap_pct | round | int }}%){% endif %}</span>{% endif %}
+    {% if r.inbox == 'remote' and r.remote_eligible %}<span class="chip {{ 'ok' if r.remote_eligible == 'yes' else 'muted' }}">from Indonesia: {{ r.remote_eligible }}</span>{% endif %}
+    {% if r.seniority_match and r.seniority_match != 'unknown' %}<span class="chip">seniority: {{ r.seniority_match }}</span>{% endif %}
+    {% for f in r.visa_flags | jlist %}<span class="chip warn">{{ f }}</span>{% endfor %}
+    {% for f in r.red_flags | jlist %}<span class="chip bad">{{ f }}</span>{% endfor %}
+    {% if r.best_cv_version %}<span class="chip">CV: {{ r.best_cv_version }}</span>{% endif %}
+    {% if r.hidden %}<span class="chip bad">hidden: {{ r.hidden_reason }}</span>{% endif %}
+  </div>
+  {% if r.reason %}<p class="reason">{{ r.reason }}</p>{% endif %}
+  {% if show == 'dropped' or not r.reason %}
+    <p class="reason muted">{{ (r.rule_reasons | jlist) | join(' · ') }}</p>
+  {% endif %}
+  <div class="actions">
+    {% with eval_id = r.id, my_vote = r.my_vote %}{% include "_votes.html" %}{% endwith %}
+    {% if r.app_id %}
+      <a class="chip ok" href="/tracker/{{ r.app_id }}">In tracker &#10003;</a>
+    {% else %}
+      <button type="button" class="small" id="save-{{ r.id }}" hx-post="/eval/{{ r.id }}/save" hx-target="#save-{{ r.id }}" hx-swap="outerHTML">Save to tracker</button>
+    {% endif %}
+    <a class="small" role="button" href="/eval/{{ r.id }}/prompt">Tailor CV prompt</a>
+    {% if show == 'active' %}
+      <button type="button" class="small ghost" hx-post="/eval/{{ r.id }}/hide" hx-target="#card-{{ r.id }}" hx-swap="outerHTML">Hide</button>
+    {% elif r.user_hidden %}
+      <button type="button" class="small ghost" hx-post="/eval/{{ r.id }}/hide" hx-vals='{"undo": 1}' hx-target="#card-{{ r.id }}" hx-swap="outerHTML">Unhide</button>
+    {% endif %}
+    <span class="src">{{ (r.sources or '') | replace(',', ', ') }}</span>
+  </div>
+</article>

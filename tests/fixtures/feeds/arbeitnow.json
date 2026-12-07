@@ -1,0 +1,38 @@
+{
+ "data": [
+  {
+   "slug": "it-support-berlin-5001",
+   "company_name": "Berlin GmbH",
+   "title": "IT Support Specialist",
+   "description": "<p>Onsite in Berlin.</p>",
+   "remote": false,
+   "url": "https://www.arbeitnow.com/jobs/5001",
+   "tags": [
+    "it"
+   ],
+   "job_types": [
+    "full time"
+   ],
+   "location": "Berlin",
+   "created_at": "__EPOCH__"
+  },
+  {
+   "slug": "sysadmin-remote-5002",
+   "company_name": "Remote EU GmbH",
+   "title": "Linux System Administrator",
+   "description": "<p>We are a distributed team hiring worldwide. You will run our AWS infrastructure, Linux servers and CI pipelines, handle on-call, write runbooks and support customers. Work from anywhere, async-first. We are a distributed team hiring worldwide. You will run our AWS infrastructure, Linux servers and CI pipelines, handle on-call, write runbooks and support customers. Work from anywhere, async-first. </p>",
+   "remote": true,
+   "url": "https://www.arbeitnow.com/jobs/5002",
+   "tags": [
+    "linux"
+   ],
+   "job_types": [
+    "full time"
+   ],
+   "location": "Europe",
+   "created_at": "__EPOCH__"
+  }
+ ],
+ "links": {},
+ "meta": {}
+}

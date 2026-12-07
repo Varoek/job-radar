@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Tracker - Job Radar{% endblock %}
+{% macro stage_form(a) %}
+<form method="post" action="/tracker/{{ a.id }}/stage" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="view" value="{{ view }}">
+  <select name="stage" aria-label="Move {{ a.title }} to stage" onchange="this.form.submit()">
+    {% for k, label in STAGES %}<option value="{{ k }}" {{ 'selected' if a.stage == k }}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button type="submit" class="small">Move</button></noscript>
+</form>
+{% endmacro %}
+{% block content %}
+<div class="pagehead">
+  <h1>Tracker</h1>
+  <div class="actions">
+    <a role="button" href="/tracker/new?profile={{ profile_key }}">Add application</a>
+  </div>
+</div>
+<div class="tabs">
+  {% for pk, p in cfg.profiles.items() %}
+    <a class="{{ 'active' if pk == profile_key }}" href="/tracker?profile={{ pk }}&view={{ view }}">{{ p.display_name }}</a>
+  {% endfor %}
+  <span class="spacer"></span>
+  <a class="{{ 'active' if view == 'board' }}" href="/tracker?profile={{ profile_key }}&view=board">Board</a>
+  <a class="{{ 'active' if view == 'table' }}" href="/tracker?profile={{ profile_key }}&view=table">Table</a>
+</div>
+
+{% if not apps %}
+  <p class="empty">No applications yet. Use "Save to tracker" on any job, or "Add application" for jobs found elsewhere.</p>
+{% elif view == 'board' %}
+<div class="board">
+  {% for k, label in STAGES %}
+  <section class="col">
+    <h2>{{ label }} <span class="count">{{ by_stage[k] | length }}</span></h2>
+    {% for a in by_stage[k] %}
+    <div class="app-card">
+      <a href="/tracker/{{ a.id }}"><strong>{{ a.title }}</strong></a>
+      <div class="meta">{{ a.company }}{% if a.location %} &middot; {{ a.location }}{% endif %}</div>
+      {% if a.follow_up_date %}
+        <div class="meta {{ 'due' if a.follow_up_date <= today and k in ('saved', 'applied', 'screening', 'interview') }}">Follow up: {{ a.follow_up_date }}</div>
+      {% endif %}
+      {{ stage_form(a) }}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<div class="overflow-auto">
+<table class="striped">
+  <thead><tr><th>Role</th><th>Company</th><th>Stage</th><th>Applied</th><th>Follow up</th><th>CV</th><th>Contact</th><th>Salary</th><th>Notes</th></tr></thead>
+  <tbody>
+  {% for a in apps %}
+    <tr>
+      <td><a href="/tracker/{{ a.id }}">{{ a.title }}</a>{% if a.url %} <a href="{{ a.url }}" target="_blank" rel="noopener noreferrer" title="Open job post">&#8599;</a>{% endif %}</td>
+      <td>{{ a.company }}</td>
+      <td>{{ stage_form(a) }}</td>
+      <td>{{ a.date_applied or '' }}</td>
+      <td class="{{ 'due' if a.follow_up_date and a.follow_up_date <= today }}">{{ a.follow_up_date or '' }}</td>
+      <td>{{ a.cv_version or '' }}</td>
+      <td>{{ a.contact_person or '' }}</td>
+      <td>{{ a.salary_posted or '' }}</td>
+      <td class="notes">{{ (a.notes or '') | truncate(90) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>We Work Remotely: DevOps</title>
+<item><title>Nimbus Hosting: Infrastructure Engineer</title><region>Anywhere in the World</region><category>DevOps and Sysadmin</category><type>Full-Time</type>
+<description><![CDATA[<p>Operate our Linux and AWS fleet, automate deployments and keep customer sites fast. Fully distributed company, hiring anywhere in the world. You will share an on-call rotation and write clear incident notes for customers.</p>]]></description>
+<pubDate>__RFC__</pubDate><guid>https://weworkremotely.com/remote-jobs/nimbus-infrastructure-engineer</guid><link>https://weworkremotely.com/remote-jobs/nimbus-infrastructure-engineer</link></item>
+<item><title>Yankee Systems: Site Reliability Engineer</title><region>USA Only</region><category>DevOps and Sysadmin</category>
+<description><![CDATA[<p>SRE for a US fintech. Candidates must live in the United States.</p>]]></description>
+<pubDate>__RFC__</pubDate><guid>https://weworkremotely.com/remote-jobs/yankee-sre</guid><link>https://weworkremotely.com/remote-jobs/yankee-sre</link></item>
+</channel></rss>

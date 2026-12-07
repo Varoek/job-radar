@@ -1,0 +1,36 @@
+{
+ "job-count": 2,
+ "jobs": [
+  {
+   "id": 1001,
+   "url": "https://remotive.com/remote-jobs/devops/cloud-support-engineer-1001",
+   "title": "Cloud Support Engineer",
+   "company_name": "Acme Cloud",
+   "category": "DevOps / Sysadmin",
+   "tags": [
+    "aws",
+    "linux"
+   ],
+   "job_type": "full_time",
+   "publication_date": "__NOW__",
+   "candidate_required_location": "Worldwide",
+   "salary": "$2,500 - $3,500 per month",
+   "description": "<p>We are a distributed team hiring worldwide. You will run our AWS infrastructure, Linux servers and CI pipelines, handle on-call, write runbooks and support customers. Work from anywhere, async-first. We are a distributed team hiring worldwide. You will run our AWS infrastructure, Linux servers and CI pipelines, handle on-call, write runbooks and support customers. Work from anywhere, async-first. </p>"
+  },
+  {
+   "id": 1002,
+   "url": "https://remotive.com/remote-jobs/devops/devops-engineer-1002",
+   "title": "DevOps Engineer",
+   "company_name": "Stateside Inc",
+   "category": "DevOps / Sysadmin",
+   "tags": [
+    "k8s"
+   ],
+   "job_type": "full_time",
+   "publication_date": "__NOW__",
+   "candidate_required_location": "USA Only",
+   "salary": "",
+   "description": "<p>Join our platform team. You will manage Kubernetes and AWS. This role is US only and you must be authorized to work in the United States. Join our platform team. You will manage Kubernetes and AWS. This role is US only and you must be authorized to work in the United States. </p>"
+  }
+ ]
+}

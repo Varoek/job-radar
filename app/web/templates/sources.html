@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Sources - Job Radar{% endblock %}
+{% macro health(row, enabled=True) %}
+  {% if not enabled %}<span class="chip muted">off</span>
+  {% elif not row or row.health == 'never_run' %}<span class="chip muted">never run</span>
+  {% elif row.health == 'ok' %}<span class="chip ok">ok</span>
+  {% elif row.health == 'empty' %}<span class="chip warn">ran, 0 jobs</span>
+  {% elif row.health == 'parser_zero' %}<span class="chip bad">parser found 0 jobs</span>
+  {% else %}<span class="chip bad">error</span>{% endif %}
+{% endmacro %}
+{% macro run_btn(task, label) %}
+<form method="post" action="/sources/run" class="inline">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="task" value="{{ task }}">
+  <button type="submit" class="small">{{ label }}</button>
+</form>
+{% endmacro %}
+{% block content %}
+<div class="pagehead"><h1>Sources</h1></div>
+{% if msg %}<p class="notice ok" role="status">{{ msg }}</p>{% endif %}
+<div class="actions">
+  {{ run_btn('feeds', 'Collect feeds now') }}
+  {{ run_btn('email', 'Read email now') }}
+  {{ run_btn('grade', 'Grade pending now') }}
+  {{ run_btn('digest', 'Send digest now') }}
+  {{ run_btn('backup', 'Back up now') }}
+</div>
+<p class="muted">
+  {% for t, r in last_runs.items() if r %}Last {{ t }}: {{ r.at | dt }} ({{ r.summary }}). {% endfor %}
+</p>
+
+<h2 id="ai">AI grading</h2>
+<div class="stats">
+  <div><span class="big">{{ ai_used }}/{{ ai_cap }}</span> calls today</div>
+  <div><span class="big">{{ month_calls }}</span> calls this month</div>
+  <div><span class="big">${{ '%.3f' | format(month_cost) }}</span> estimated cost this month</div>
+  <div><span class="big">{{ ai_states.get('pending', 0) }}</span> waiting to be graded</div>
+</div>
+<p class="muted">Model: <code>{{ cfg.ai.model }}</code>.
+  {% if not ai_on %}<span class="chip warn">AI is off: {{ 'disabled in config.yaml' if not cfg.ai.enabled else 'no API key in .env' }}</span>{% endif %}
+  {% if ai_error %}<span class="chip bad">AI grading stopped: {{ ai_error.error }}. Fix it in .env / config.yaml; jobs stay queued.</span>{% endif %}
+    {% if capped %}<span class="chip warn">daily cap reached; grading resumes tomorrow</span>{% endif %}
+  Title-only jobs are {{ 'graded' if cfg.ai.grade_thin_jobs else 'not graded (ai.grade_thin_jobs is false)' }}:
+  {{ ai_states.get('skipped_thin', 0) }} kept their rule score.
+</p>
+
+<h2>Feeds and APIs</h2>
+<div class="overflow-auto">
+<table class="striped">
+  <thead><tr><th>Source</th><th>Health</th><th>Last run</th><th class="num">Fetched</th><th class="num">New</th><th class="num">Total new</th><th>Notes</th></tr></thead>
+  <tbody>
+  {% for s in feed_rows %}
+    <tr>
+      <td><strong>{{ s.label }}</strong><br><code>{{ s.key }}</code></td>
+      <td>{{ health(s.row, s.enabled) }}</td>
+      <td>{{ s.row.last_run_at | dt if s.row else '' }}</td>
+      <td class="num">{{ s.row.last_fetched if s.row else '' }}</td>
+      <td class="num">{{ s.row.last_new if s.row else '' }}</td>
+      <td class="num">{{ s.row.total_jobs if s.row else '' }}</td>
+      <td>{% if s.row and s.row.last_error %}<span class="bad-text">{{ s.row.last_error }}</span><br>{% endif %}
+        {% if s.enabled and (not s.row or not s.row.last_ok_at) %}<span class="chip warn">not yet verified live</span> {% endif %}
+        <span class="muted">{{ s.note }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Email alerts</h2>
+{% if not cfg.email.enabled %}<p class="notice warn">Email ingest is off (<code>email.enabled: false</code> in config.yaml).</p>{% endif %}
+<div class="overflow-auto">
+<table class="striped">
+  <thead><tr><th>Parser</th><th>Health</th><th>Last email</th><th class="num">Jobs in last</th><th class="num">Total new</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in email_rows %}
+    <tr>
+      <td><strong>{{ r.label or r.key }}</strong><br><code>{{ r.key }}</code></td>
+      <td>{{ health(r) }}</td>
+      <td>{{ r.last_run_at | dt }}</td>
+      <td class="num">{{ r.last_fetched }}</td>
+      <td class="num">{{ r.total_jobs }}</td>
+      <td>{% if r.last_error %}<span class="bad-text">{{ r.last_error }}</span><br>{% endif %}
+        {% if r.note and 'untested' in r.note %}<span class="chip warn">{{ r.note }}</span>{% else %}<span class="muted">{{ r.note or '' }}</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if flagged %}
+<h3>Flagged emails</h3>
+<p class="notice bad">These alert emails contain job links but the parser extracted nothing (or needed the generic fallback). The sender probably changed the layout. The raw file is kept for {{ cfg.email.keep_raw_days }} days so a fixed parser can be re-run with <code>python -m app ingest-eml</code>.</p>
+<ul class="plain">
+  {% for e in flagged %}<li>{{ e.received_at | dt }} &middot; <code>{{ e.parser }}</code> &middot; {{ e.subject }} <span class="muted">{{ e.raw_path or '' }}</span></li>{% endfor %}
+</ul>
+{% endif %}
+
+<details>
+  <summary>Last 15 emails read</summary>
+  <div class="overflow-auto">
+  <table>
+    <thead><tr><th>Received</th><th>Profile</th><th>Parser</th><th class="num">Jobs</th><th>Subject</th></tr></thead>
+    <tbody>
+    {% for e in recent_emails %}
+      <tr><td>{{ e.received_at | dt }}</td><td>{{ e.profile_key or 'unknown' }}</td>
+        <td><code>{{ e.parser }}</code>{% if not e.is_alert %} <span class="chip muted">not an alert</span>{% endif %}</td>
+        <td class="num">{{ e.jobs_extracted }}</td><td>{{ e.subject }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</details>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if app else 'Add' }} application - Job Radar{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>{{ 'Edit application' if app else 'Add application' }}</h1></div>
+<form method="post" action="/tracker/save" class="form-grid">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="app_id" value="{{ app.id if app else 0 }}">
+  <label>Profile
+    <select name="profile_key">
+      {% for pk, p in profiles.items() %}<option value="{{ pk }}" {{ 'selected' if pk == profile_key }}>{{ p.display_name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Track
+    <select name="track">
+      <option value="career" {{ 'selected' if not app or app.track == 'career' }}>Career</option>
+      <option value="side" {{ 'selected' if app and app.track == 'side' }}>Side income</option>
+    </select>
+  </label>
+  <label class="wide">Role title
+    <input name="title" required value="{{ app.title if app else '' }}">
+  </label>
+  <label>Company
+    <input name="company" value="{{ app.company if app else '' }}">
+  </label>
+  <label>Location
+    <input name="location" value="{{ app.location if app else '' }}">
+  </label>
+  <label class="wide">Job link
+    <input name="url" type="url" value="{{ app.url if app else '' }}" placeholder="https://">
+  </label>
+  <label>Stage
+    <select name="stage">
+      {% for k, label in STAGES %}<option value="{{ k }}" {{ 'selected' if (app and app.stage == k) or (not app and k == 'saved') }}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>CV version used
+    <select name="cv_version">
+      <option value="">Not set</option>
+      {% for c in cv_versions %}<option value="{{ c.key }}" {{ 'selected' if app and app.cv_version == c.key }}>{{ c.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Date applied
+    <input name="date_applied" type="date" value="{{ app.date_applied if app and app.date_applied else '' }}">
+  </label>
+  <label>Follow-up date
+    <input name="follow_up_date" type="date" value="{{ app.follow_up_date if app and app.follow_up_date else '' }}">
+  </label>
+  <label>Contact person
+    <input name="contact_person" value="{{ app.contact_person if app and app.contact_person else '' }}">
+  </label>
+  <label>Salary posted
+    <input name="salary_posted" value="{{ app.salary_posted if app and app.salary_posted else '' }}">
+  </label>
+  <label class="wide">Notes
+    <textarea name="notes" rows="5">{{ app.notes if app and app.notes else '' }}</textarea>
+  </label>
+  <div class="wide actions">
+    <button type="submit">Save</button>
+    <a role="button" class="secondary" href="/tracker?profile={{ profile_key }}">Cancel</a>
+  </div>
+</form>
+
+{% if app %}
+<details>
+  <summary>History</summary>
+  <ul>
+    {% for e in events %}<li>{{ e.at | dt }}: {{ e.from_stage or 'created' }} &rarr; {{ e.to_stage }}</li>{% endfor %}
+  </ul>
+</details>
+<form method="post" action="/tracker/{{ app.id }}/delete" data-confirm="Delete this application? This cannot be undone.">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button type="submit" class="outline danger">Delete application</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{
+ "count": 2,
+ "results": [
+  {
+   "id": "7001",
+   "title": "Contracts Manager",
+   "company": {
+    "display_name": "Example Mining Co"
+   },
+   "location": {
+    "display_name": "Perth, Perth Region",
+    "area": [
+     "Australia",
+     "Western Australia",
+     "Perth Region",
+     "Perth"
+    ]
+   },
+   "description": "Lead contract strategy and administration for major mining services agreements. You will manage tenders, negotiate terms, track obligations and guide the procurement team on commercial risk. Perth CBD with hybrid work.",
+   "redirect_url": "https://www.adzuna.com.au/land/ad/7001",
+   "created": "__NOW__",
+   "salary_min": 150000,
+   "salary_max": 170000,
+   "salary_is_predicted": "0",
+   "category": {
+    "label": "Logistics & Warehouse Jobs"
+   }
+  },
+  {
+   "id": "7002",
+   "title": "Procurement Manager",
+   "company": {
+    "display_name": "Outback Supplies"
+   },
+   "location": {
+    "display_name": "Kalgoorlie, Western Australia",
+    "area": [
+     "Australia",
+     "Western Australia",
+     "Kalgoorlie"
+    ]
+   },
+   "description": "Manage procurement for a regional operation. Site based role in Kalgoorlie with a small team; you will run sourcing events, supplier reviews and inventory planning for the operation.",
+   "redirect_url": "https://www.adzuna.com.au/land/ad/7002",
+   "created": "__NOW__",
+   "salary_min": 110000,
+   "salary_max": 110000,
+   "salary_is_predicted": "1",
+   "category": {
+    "label": "Logistics & Warehouse Jobs"
+   }
+  }
+ ]
+}

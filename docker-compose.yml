@@ -1,0 +1,36 @@
+services:
+  jobradar:
+    build: .
+    image: jobradar:2
+    container_name: jobradar
+    restart: unless-stopped
+    user: "${JOBRADAR_UID:-1000}:${JOBRADAR_GID:-1000}"
+    env_file: .env
+    environment:
+      TZ: Asia/Makassar
+      JOBRADAR_CONFIG: /config/config.yaml
+    # Browsers reach the app through Nginx Proxy Manager on the external "proxy-net" network
+    # (https://jobradar.datanest.my.id -> http://jobradar:8090). The published port below is bound to
+    # 127.0.0.1 by default, so it only answers on the VM itself (for curl checks), not on the LAN.
+    ports:
+      - "${JOBRADAR_BIND_IP:-127.0.0.1}:${JOBRADAR_PORT:-8090}:8090"
+    networks:
+      - default
+      - proxy-net
+    volumes:
+      - "${HOST_DATA_DIR:-/mnt/wd-ssd/jobradar/data}:/data"
+      - "${HOST_CONFIG_DIR:-/mnt/wd-ssd/jobradar/config}:/config:ro"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy-net:
+    external: true

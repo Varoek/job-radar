@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}Job Radar{% endblock %}</title>
+  <script>
+    (function () { try { var t = localStorage.getItem("jr-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="/static/pico.min.css">
+  <link rel="stylesheet" href="/static/app.css?v={{ version }}">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/app.js?v={{ version }}" defer></script>
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
+<header class="topbar">
+  <div class="container-fluid bar">
+    <a class="brand" href="/">Job Radar</a>
+    <nav class="mainnav" aria-label="Main">
+      {% for pk, p in cfg.profiles.items() %}
+        <a href="/inbox/{{ pk }}/remote" class="{{ 'active' if path == '/inbox/' ~ pk ~ '/remote' }}">{{ p.display_name }} Remote</a>
+        <a href="/inbox/{{ pk }}/onsite" class="{{ 'active' if path == '/inbox/' ~ pk ~ '/onsite' }}">{{ p.display_name }} On-site</a>
+      {% endfor %}
+      <a href="/couple" class="{{ 'active' if path == '/couple' }}">Couple</a>
+      <a href="/tracker" class="{{ 'active' if path.startswith('/tracker') }}">Tracker</a>
+      {% for gk, g in cfg.company_groups.items() %}
+        <a href="/group/{{ gk }}" class="{{ 'active' if path == '/group/' ~ gk }}">{{ g.label }}</a>
+      {% endfor %}
+      <a href="/watchlist" class="{{ 'active' if path == '/watchlist' }}">Watchlist</a>
+      <a href="/sources" class="{{ 'active' if path == '/sources' }}">Sources</a>
+    </nav>
+    <div class="right">
+      <a class="chip {{ 'warn' if ai_used >= ai_cap else '' }}" href="/sources#ai" title="AI grading calls today / daily cap">
+        AI {{ ai_used }}/{{ ai_cap }}{% if not ai_on %} off{% endif %}
+      </a>
+      <button type="button" class="ghost" id="theme-toggle" title="Switch light/dark" aria-label="Switch light or dark mode">&#9680;</button>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="ghost" title="Log out">{{ user.username }} &#x23FB;</button>
+      </form>
+    </div>
+  </div>
+</header>
+<main class="container-fluid">
+  {% block content %}{% endblock %}
+</main>
+<footer class="container-fluid foot">Job Radar v{{ version }} &middot; times shown in {{ cfg.app.timezone }}</footer>
+</body>
+</html>
